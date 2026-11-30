@@ -247,3 +247,22 @@ footer p {
     display: none;
   }
 }
+
+/* Penyajian hasil READ pada operasi READ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.data-table th,
+.data-table td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.data-table th {
+  background-color: #003366;
+  color: #ffffff;
+}
