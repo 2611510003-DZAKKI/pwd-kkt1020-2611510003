@@ -1,19 +1,23 @@
 <?php
 session_start();
-// Koneksi Database
-$host = "localhost";
-$user = "root"; // sesuaikan dengan user database Anda
-$pass = "";     // sesuaikan dengan password database Anda
-$db   = "db_seminar";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["form_type"]) && $_POST["form_type"] === "kontak") {
+// ==========================================
+// 1. KONEKSI DATABASE
+// ==========================================
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "db_seminar";
+$conn = new mysqli($host, $user, $pass, $db);
 
 if ($conn->connect_error) {
 	die("Koneksi gagal: " . $conn->connect_error);
 }
 
-// P7: Memproses data formulir dan menyimpannya ke dalam session.
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+// ==========================================
+// 2. LOGIKA FORM KONTAK (SESSION)
+// ==========================================
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["form_type"]) && $_POST["form_type"] === "kontak") {
 	$nama = trim((string) ($_POST["nama"] ?? ""));
 	$email = trim((string) ($_POST["email"] ?? ""));
 	$semesterForm = trim((string) ($_POST["semester"] ?? ""));
@@ -23,12 +27,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	$prodi = trim((string) ($_POST["prodi"] ?? ""));
 	$pesan = trim((string) ($_POST["pesan"] ?? ""));
 
-	// Checkbox dapat mengirimkan lebih dari satu nilai.
 	if (!is_array($minat)) {
 		$minat = [];
 	}
 
-	// Menyimpan setiap nilai formulir ke dalam session secara terpisah.
 	$_SESSION["nama"] = $nama;
 	$_SESSION["email"] = $email;
 	$_SESSION["semester"] = $semesterForm;
@@ -38,71 +40,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	$_SESSION["prodi"] = $prodi;
 	$_SESSION["pesan"] = $pesan;
 
-	// PRG: mencegah pengiriman POST berulang ketika halaman dimuat ulang.
 	header("Location: index.php#contact");
 	exit;
 }
 
-// Mengamankan data sebelum ditampilkan kembali ke halaman HTML.
-// P6: PHP dasar dan pemrograman sisi peladen
-// Bagian 1: Variabel dan konstanta
-$nim = "0344300002";
-$namaMahasiswa = "Cantika Putih";
-$programStudi = "SI";
-$tahunAkademik = "2026/2027";
-$semester = 4;
-$ipk = 3.75;
-$statusAktif = true;
-$catatanTambahan = null;
-
-const NAMA_MATA_KULIAH = "Pemrograman Web Dasar";
-const PROFIL_GITHUB = "satpamal";
-
-// Bagian 2: Operator
-$batasSemester = 8;
-$sisaSemester = $batasSemester - $semester;
-$semesterValid = $semester >= 1 && $semester <= $batasSemester;
-$statusSemester = ($semesterValid && $statusAktif) ? "Sesuai rentang" : "Perlu diperiksa";
-
-// Bagian 3: Percabangan if-elseif-else
-if ($semester < 3) {
-	$keteranganSemester = "Semester awal";
-} elseif ($semester <= 6) {
-	$keteranganSemester = "Semester menengah";
-} else {
-	$keteranganSemester = "Semester akhir";
-}
-
-$namaProdi = ($programStudi == "SI") ? "Sistem Informasi" : (($programStudi == "TI") ? "Teknik Informatika" : "Lainnya");
-
-// Bagian 4: Percabangan switch-case-default
-switch ($programStudi) {
-	case "SI":
-		$fokusProgramStudi = "Sistem informasi dan proses bisnis";
-		break;
-	case "TI":
-		$fokusProgramStudi = "Komputasi dan pengembangan perangkat lunak";
-		break;
-	default:
-		$fokusProgramStudi = "Belum ditentukan";
-}
-// --- LOGIKA CRUD ---
-
-// 1. CREATE & UPDATE
+// ==========================================
+// 3. LOGIKA CRUD SEMINAR
+// ==========================================
+// CREATE & UPDATE
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["form_type"]) && $_POST["form_type"] === "seminar") {
 	$nama = $_POST["nama"];
 	$nim = $_POST["nim"];
 	$prodi = $_POST["prodi"];
 	$seminar = $_POST["pilihan_seminar"];
 	$alasan = $_POST["alasan"];
-	$id = $_POST["id"] ?? null; // Untuk update
+	$id = $_POST["id"] ?? null;
 
 	if ($id) {
-		// UPDATE
 		$stmt = $conn->prepare("UPDATE pendaftaran_seminar SET nama=?, nim=?, prodi=?, pilihan_seminar=?, alasan=? WHERE id=?");
 		$stmt->bind_param("sssssi", $nama, $nim, $prodi, $seminar, $alasan, $id);
 	} else {
-		// CREATE
 		$stmt = $conn->prepare("INSERT INTO pendaftaran_seminar (nama, nim, prodi, pilihan_seminar, alasan) VALUES (?, ?, ?, ?, ?)");
 		$stmt->bind_param("sssss", $nama, $nim, $prodi, $seminar, $alasan);
 	}
@@ -113,32 +70,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["form_type"]) && $_POS
 		$pesan_error = "Gagal menyimpan: " . $stmt->error;
 	}
 	$stmt->close();
-	    if ($stmt->execute()) {
-        $pesan_sukses = "Data berhasil disimpan!";
-    } else {
-        $pesan_error = "Gagal menyimpan: " . $stmt->error;
-    }
-    $stmt->close();
-    // TAMBAHKAN 2 BARIS INI:
-    header("Location: index.php#seminar"); 
-    exit;
+
+	header("Location: index.php#seminar");
+	exit;
 }
 
-// 2. DELETE (Via POST sesuai soal)
+// DELETE
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["hapus_id"])) {
 	$id_hapus = $_POST["hapus_id"];
 	$stmt = $conn->prepare("DELETE FROM pendaftaran_seminar WHERE id = ?");
 	$stmt->bind_param("i", $id_hapus);
-    if ($stmt->execute()) {
-        $pesan_sukses = "Data berhasil dihapus!";
-    }
-    $stmt->close();
-    // TAMBAHKAN 2 BARIS INI:
-    header("Location: index.php#seminar"); 
-    exit;
+	if ($stmt->execute()) {
+		$pesan_sukses = "Data berhasil dihapus!";
+	}
+	$stmt->close();
+
+	header("Location: index.php#seminar");
+	exit;
 }
 
-// 3. READ (Persiapan untuk Edit & Tabel)
+// READ
 $edit_data = null;
 if (isset($_GET["edit"])) {
 	$id_edit = $_GET["edit"];
@@ -150,8 +101,47 @@ if (isset($_GET["edit"])) {
 	$stmt->close();
 }
 
-// Ambil semua data untuk tabel (Read)
 $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC");
+
+// ==========================================
+// 4. VARIABEL & KONSTANTA (TUGAS P6)
+// ==========================================
+$nim = "0344300002";
+$namaMahasiswa = "Cantika Putih";
+$programStudi = "SI";
+$tahunAkademik = "2026/2027";
+$semester = 4;
+$ipk = 3.75;
+$statusAktif = true;
+$catatanTambahan = null;
+define("NAMA_MATA_KULIAH", "Pemrograman Web Dasar");
+define("PROFIL_GITHUB", "satpamal");
+
+$batasSemester = 8;
+$sisaSemester = $batasSemester - $semester;
+$semesterValid = $semester >= 1 && $semester <= $batasSemester;
+$statusSemester = ($semesterValid && $statusAktif) ? "Sesuai rentang" : "Perlu diperiksa";
+
+if ($semester < 3) {
+	$keteranganSemester = "Semester awal";
+} elseif ($semester <= 6) {
+	$keteranganSemester = "Semester menengah";
+} else {
+	$keteranganSemester = "Semester akhir";
+}
+
+$namaProdi = ($programStudi == "SI") ? "Sistem Informasi" : (($programStudi == "TI") ? "Teknik Informatika" : "Lainnya");
+
+switch ($programStudi) {
+	case "SI":
+		$fokusProgramStudi = "Sistem informasi dan proses bisnis";
+		break;
+	case "TI":
+		$fokusProgramStudi = "Komputasi dan pengembangan perangkat lunak";
+		break;
+	default:
+		$fokusProgramStudi = "Belum ditentukan";
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -167,39 +157,29 @@ $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC")
 	<header>
 		<div class="header-top">
 			<h1>Profil Mahasiswa</h1>
-
-			<button
-				class="nav-toggle"
-				id="navToggle"
-				type="button"
-				aria-label="Buka navigasi"
-				aria-controls="navMenu"
-				aria-expanded="false">
-				&#9776;
-			</button>
+			<button class="nav-toggle" id="navToggle" type="button" aria-label="Buka navigasi" aria-controls="navMenu" aria-expanded="false">&#9776;</button>
 		</div>
-
 		<nav>
 			<ul id="navMenu">
 				<li><a href="#home">Beranda</a></li>
 				<li><a href="#about">Tentang</a></li>
 				<li><a href="#contact">Kontak</a></li>
-				<li><a href="#Seminar">Pendaftaran Seminar</a></li>
+				<li><a href="#seminar">Pendaftaran Seminar</a></li>
 			</ul>
 		</nav>
 	</header>
-
 	<main>
+
+		<!-- SECTION HOME -->
 		<section id="home">
 			<h2>Selamat Datang</h2>
 			<p>Halo, saya <strong><?php echo $namaMahasiswa; ?></strong>. Saya sedang mempelajari matakuliah <strong><?php print NAMA_MATA_KULIAH; ?></strong> pada tahun akademik <?php echo $tahunAkademik; ?>.</p>
-
 			<img src="img/foto-profil.jpg" alt="Foto profil Nama Mahasiswa" />
 		</section>
 
+		<!-- SECTION ABOUT -->
 		<section id="about">
 			<h2>Tentang Saya</h2>
-
 			<article>
 				<h3>Profil Singkat</h3>
 				<p>Program Studi: <?php echo $namaProdi . " (" . $programStudi . ")"; ?></p>
@@ -214,7 +194,6 @@ $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC")
 				<h3>Target Belajar (Perulangan for)</h3>
 				<ol>
 					<?php
-					// Perulangan for tanpa array; materi larik dibahas pada P9.
 					for ($i = 1; $i <= 5; $i++) {
 						echo "<li>Target belajar ke-" . $i . ": ";
 						switch ($i) {
@@ -245,100 +224,65 @@ $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC")
 					$nomorSemester = 1;
 					while ($nomorSemester <= 3) {
 						echo "<li>Semester " . $nomorSemester . "</li>";
-						$nomorSemester++; // operator penugasan
+						$nomorSemester++;
 					}
 					?>
 				</ol>
 			</article>
 		</section>
 
+		<!-- SECTION CONTACT -->
 		<section id="contact">
 			<h2>Kontak</h2>
+			<p>Kunjungi <a target="_blank" href="https://github.com/<?= PROFIL_GITHUB ?>">profil GitHub saya</a>.</p>
 
-			<p>
-				Kunjungi
-				<a target="_blank" href="https://github.com/<?= PROFIL_GITHUB ?>">profil GitHub saya</a>.
-			</p>
-
-<form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php" method="post" novalidate>
-<input type="hidden" name="form_type" value="kontak">
-			<div class="form-group">
-				<label for="nama">Nama Lengkap</label><br />
-
-				<input
-					class="input-form"
-					type="text"
-					id="nama"
-					name="nama"
-					placeholder="Masukkan nama lengkap"
-					minlength="3"
-					maxlength="50"
-					required />
-			</div>
-
-			<div class="form-group">
-				<label for="email">Email</label><br />
-
-				<input class="input-form" type="email" id="email" name="email" placeholder="nama@email.com" required />
-			</div>
-
-			<div class="form-group">
-				<label for="semester">Semester</label><br />
-
-				<input class="input-form" type="number" id="semester" name="semester" min="1" max="14" required />
-			</div>
-
-			<div class="form-group">
-				<label for="tanggal">Tanggal Kunjungan</label><br />
-
-				<input class="input-form" type="date" id="tanggal" name="tanggal" required />
-			</div>
-
-			<div class="form-group">
-				<p>Jenis Pesan</p>
-
-				<input type="radio" id="pertanyaan" name="jenis_pesan" value="pertanyaan" required />
-				<label for="pertanyaan">Pertanyaan</label>
-
-				<input type="radio" id="saran" name="jenis_pesan" value="saran" />
-				<label for="saran">Saran</label>
-			</div>
-
-			<div class="form-group">
-				<p>Topik yang Diminati</p>
-
-				<input type="checkbox" id="minat-html" name="minat[]" value="HTML" />
-				<label for="minat-html">HTML</label>
-
-				<input type="checkbox" id="minat-css" name="minat[]" value="CSS" />
-				<label for="minat-css">CSS</label>
-			</div>
-
-			<div class="form-group">
-				<label for="prodi">Program Studi</label><br />
-
-				<select class="input-form" id="prodi" name="prodi" required>
-					<option value="">-- Pilih Program Studi --</option>
-					<option value="SI">Sistem Informasi</option>
-					<option value="TI">Teknik Informatika</option>
-				</select>
-			</div>
-
-			<div class="form-group">
-				<label for="pesan">Pesan</label><br />
-
-				<textarea
-					class="input-form"
-					id="pesan"
-					name="pesan"
-					maxlength="300"
-					placeholder="Tulis pesan Anda"
-					required></textarea>
-			</div>
-
-			<button type="submit">Kirim</button>
-			<button type="reset">Batal</button>
-			<p class="form-feedback" data-form-feedback aria-live="polite"></p>
+			<form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php" method="post" novalidate>
+				<input type="hidden" name="form_type" value="kontak">
+				<div class="form-group">
+					<label for="nama">Nama Lengkap</label><br />
+					<input class="input-form" type="text" id="nama" name="nama" placeholder="Masukkan nama lengkap" minlength="3" maxlength="50" required />
+				</div>
+				<div class="form-group">
+					<label for="email">Email</label><br />
+					<input class="input-form" type="email" id="email" name="email" placeholder="nama@email.com" required />
+				</div>
+				<div class="form-group">
+					<label for="semester">Semester</label><br />
+					<input class="input-form" type="number" id="semester" name="semester" min="1" max="14" required />
+				</div>
+				<div class="form-group">
+					<label for="tanggal">Tanggal Kunjungan</label><br />
+					<input class="input-form" type="date" id="tanggal" name="tanggal" required />
+				</div>
+				<div class="form-group">
+					<p>Jenis Pesan</p>
+					<input type="radio" id="pertanyaan" name="jenis_pesan" value="pertanyaan" required />
+					<label for="pertanyaan">Pertanyaan</label>
+					<input type="radio" id="saran" name="jenis_pesan" value="saran" />
+					<label for="saran">Saran</label>
+				</div>
+				<div class="form-group">
+					<p>Topik yang Diminati</p>
+					<input type="checkbox" id="minat-html" name="minat[]" value="HTML" />
+					<label for="minat-html">HTML</label>
+					<input type="checkbox" id="minat-css" name="minat[]" value="CSS" />
+					<label for="minat-css">CSS</label>
+				</div>
+				<div class="form-group">
+					<label for="prodi">Program Studi</label><br />
+					<select class="input-form" id="prodi" name="prodi" required>
+						<option value="">-- Pilih Program Studi --</option>
+						<option value="SI">Sistem Informasi</option>
+						<option value="TI">Teknik Informatika</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="pesan">Pesan</label><br />
+					<textarea class="input-form" id="pesan" name="pesan" maxlength="300" placeholder="Tulis pesan Anda" required></textarea>
+				</div>
+				<button type="submit">Kirim</button>
+				<button type="reset">Batal</button>
+				<p class="form-feedback" data-form-feedback aria-live="polite"></p>
 			</form>
 
 			<?php if (isset($_SESSION["nama"])): ?>
@@ -349,16 +293,53 @@ $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC")
 					<p><strong>Semester:</strong> <?= htmlspecialchars($_SESSION["semester"] ?? "", ENT_QUOTES, "UTF-8") ?></p>
 					<p><strong>Tanggal Kunjungan:</strong> <?= htmlspecialchars($_SESSION["tanggal"] ?? "", ENT_QUOTES, "UTF-8") ?></p>
 					<p><strong>Jenis Pesan:</strong> <?= htmlspecialchars($_SESSION["jenis_pesan"] ?? "", ENT_QUOTES, "UTF-8") ?></p>
-					<p><strong>Topik yang Diminati:</strong>
-						<?= htmlspecialchars(implode(", ", $_SESSION["minat"] ?? []), ENT_QUOTES, "UTF-8") ?>
-					</p>
+					<p><strong>Topik yang Diminati:</strong> <?= htmlspecialchars(implode(", ", $_SESSION["minat"] ?? []), ENT_QUOTES, "UTF-8") ?></p>
 					<p><strong>Program Studi:</strong> <?= htmlspecialchars($_SESSION["prodi"] ?? "", ENT_QUOTES, "UTF-8") ?></p>
 					<p><strong>Pesan:</strong> <?= nl2br(htmlspecialchars($_SESSION["pesan"] ?? "", ENT_QUOTES, "UTF-8")) ?></p>
 				</article>
 			<?php endif; ?>
 		</section>
 
-			<!-- TAMBAHKAN TABEL DATA (READ & DELETE) DI SINI -->
+		<!-- SECTION SEMINAR (CRUD) -->
+		<section id="seminar">
+			<h2>Pendaftaran Seminar Teknologi</h2>
+
+			<?php if (isset($pesan_sukses)) echo "<p style='color:green'>$pesan_sukses</p>"; ?>
+			<?php if (isset($pesan_error)) echo "<p style='color:red'>$pesan_error</p>"; ?>
+
+			<form action="index.php#seminar" method="post">
+				<input type="hidden" name="form_type" value="seminar">
+				<input type="hidden" name="id" value="<?= $edit_data['id'] ?? '' ?>">
+
+				<label for="nama">Nama Peserta</label>
+				<input type="text" id="nama" name="nama" value="<?= $edit_data['nama'] ?? '' ?>" placeholder="Masukkan nama peserta" required>
+
+				<label for="nim">NIM</label>
+				<input type="text" id="nim" name="nim" value="<?= $edit_data['nim'] ?? '' ?>" placeholder="Masukkan NIM" required>
+
+				<label for="prodi">Program Studi</label>
+				<input type="text" id="prodi" name="prodi" value="<?= $edit_data['prodi'] ?? '' ?>" placeholder="Masukkan program studi" required>
+
+				<label for="pilihan_seminar">Pilihan Seminar</label>
+				<select id="pilihan_seminar" name="pilihan_seminar" required>
+					<option value="">-- Pilih Seminar --</option>
+					<option value="Bisnis Digital" <?= ($edit_data['pilihan_seminar'] ?? '') == 'Bisnis Digital' ? 'selected' : '' ?>>Artificial Intelligence</option>
+					<option value="Teknik Informatika" <?= ($edit_data['pilihan_seminar'] ?? '') == 'Teknik Informatika' ? 'selected' : '' ?>>Web Development</option>
+					<option value="Sistem Informasi" <?= ($edit_data['pilihan_seminar'] ?? '') == 'Sistem Informasi' ? 'selected' : '' ?>>Cyber Security</option>
+					<option value="Pendidikan Informasi" <?= ($edit_data['pilihan_seminar'] ?? '') == 'Pendidikan Informasi' ? 'selected' : '' ?>>Data Analytics</option>
+				</select>
+
+				<label for="alasan">Alasan kamu Mengikuti Seminar</label>
+				<textarea id="alasan" name="alasan" placeholder="Tuliskan alasan mengikuti seminar" rows="4" required><?= $edit_data['alasan'] ?? '' ?></textarea>
+
+				<button type="submit"><?= $edit_data ? "Update Data" : "Kirim" ?></button>
+				<?php if ($edit_data): ?>
+					<a href="index.php#seminar" style="margin-left: 10px; text-decoration: none;">Batal Edit</a>
+				<?php else: ?>
+					<button type="reset">Batal</button>
+				<?php endif; ?>
+			</form>
+
 			<h3 style="margin-top: 30px;">Daftar Peserta Seminar</h3>
 			<table border="1" cellpadding="10" cellspacing="0" style="width:100%; text-align:left;">
 				<thead>
@@ -381,7 +362,7 @@ $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC")
 								<td><?= htmlspecialchars($row['prodi']) ?></td>
 								<td><?= htmlspecialchars($row['pilihan_seminar']) ?></td>
 								<td>
-									<a href="index.php#seminar" style="margin-left: 10px; text-decoration: none;">Batal Edit</a>
+									<a href="?edit=<?= $row['id'] ?>#seminar">Edit</a> |
 									<form method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus data ini?');">
 										<input type="hidden" name="hapus_id" value="<?= $row['id'] ?>">
 										<button type="submit" style="color:red; cursor:pointer; border:none; background:none;">Hapus</button>
@@ -398,12 +379,12 @@ $semua_data = $conn->query("SELECT * FROM pendaftaran_seminar ORDER BY id DESC")
 			</table>
 		</section>
 
+	</main>
 
-
-		<footer>
-			<p>&copy; <?= date("Y") ?> <?php echo $namaMahasiswa; ?> [<?= $nim ?>]</p>
-		</footer>
-		<script src="script.js"></script>
+	<footer>
+		<p>&copy; <?= date("Y") ?> <?php echo $namaMahasiswa; ?> [<?= $nim ?>]</p>
+	</footer>
+	<script src="script.js"></script>
 </body>
 
 </html>

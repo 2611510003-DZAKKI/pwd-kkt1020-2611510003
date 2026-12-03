@@ -1,14 +1,23 @@
-pada uts ini, saya melakuan beberapa langkah yaitu :
+pada uas ini, saya melakuan beberapa langkah yaitu :
+1. membuat folder baru yang bernama "UAS" untuk mempersiapkan uas nanti
+2. mengirimkan url repositori git hub ke web elearning.mahasiswaatmaluhur.
+3. setelah saya membaca soal,saya disuruh mengembangkan dari uts kemarin.
+4. pada nomor 1,saya membuat tabel pada heidi laragon.
+5. setelah itu saya menambahkan koneksi data base.php pada setelah session_start().
+6. saya menambahkan di form .type saran dari ai agar tidak terjadi bentrokan dengan form contact.
+7. lalu saya menambahkan codingan sebelum  tag <!doctype html>.
+8. setelah itu saya menambahkan logika CRUD (Create, Update, Delete).
+9. setelah saya menambahkan itu,saya menambahkan modifikasi form dekat bagian form seminar.
+10. setelah itu saya menambahkan Tabel Data (Read & Delete).
+11. lalau saya menambahkkan hidden input di form seminar yang telah ai suruh.
+12. lalu saya menambahkan logika post.
+13. lalu saya menemukan masalah pada line 9. lalu saya memperbaikinya
+14. setelah itu saya memperbaiki beberapa tag data base yang double/duplikat.
+15. lalu mengubah logika post yang belum diubah.
+16. menyelesaikan form kontak yang saya tutup terlalu cepat.
+17. lalu saya menemukan masalah baru di line 58 di localhost.
+18. lalu saya mengganti nya dari const menjadi define.
+19. lalu saya menemukan error di line 9.
+19. sepertinya saya lupa menambahkan kurung kurawal.
+20. 
 
-1. mendownload,lalu menyalin isi pertemuan-08 yang telah diberikan.
-2. saya membuat folder baru bernama "uts" setelah menyalin pertemuan tadi.
-3. lalu saya mencopy bahan tadi sesuai yang dia ajarkan bapak dosen kemarin dengan membuka vscode,lalu mengklik kanan,klik reveal in file explorer.
-4. lalu saya menaruh hasil copy-an semua yang ada di bahan pertemuan-08 tadi ke folder baru yang bernama folder "uts" ke-dalamnya.
-5. setelah itu saya mencoba git add . , karna di git hub belum muncul folder tadi.
-6. setelah saya melakukan git add . , saya menemukan masalah yaitu "warning: in the working copy of 'UTS/script.js', LF will be replaced by CRLF the next time Git touches it" yang membuat saya ragu.
-7. lalu saya mencoba git add . lagi.
-8. setelah itu saya melakukan git commit,dan push.dan sudah muncul folder baru di repositori github akun saya.
-9. setelah itu saya menambahkan bagian menu baru yaitu "Pendaftaran Seminar" di menunya.
-10. setelah itu,saya menambahkan section "pendaftaran Seminar" di bawah bagian kontaknya.
-11. setelah itu saya memukan eror nggk muncul,rupanya saya salah menaruh nya.rupanya saya menaruh di indexGet,yang seharusnya di index.php/
-12. setelah itu saya menaruh isi Pendaftaran Formulirnya dan meng-check apakah tombol tersebut berfungsi dengan semestinya.
